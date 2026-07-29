@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Organization {
+  id        String   @id // Clerk Organization ID
+  name      String
+  plan      String   @default("free")
+  boards    Board[]
+  createdAt DateTime @default(now())
+}
+
+model Board {
+  id           String       @id @default(cuid())
+  orgId        String       // Clerk Organization ID
+  organization Organization @relation(fields: [orgId], references: [id])
+  name         String
+  posts        Post[]
+  createdAt    DateTime     @default(now())
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  boardId     String
+  board       Board    @relation(fields: [boardId], references: [id])
+  title       String
+  description String
+  votes       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
